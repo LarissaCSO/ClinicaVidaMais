@@ -1,0 +1,168 @@
+# SISTEMA COMPLETO CLÍNICA VIDA+
+
+from datetime import datetime
+
+# Listas para armazenar dados
+pacientes = []
+fila_atendimento = []
+
+# Função para cadastrar paciente
+def cadastrar_paciente():
+    try:
+        nome = input("Nome do paciente: ")
+        idade = int(input("Idade: "))
+        telefone = int(input("Telefone: "))
+        pacientes.append({
+            "nome": nome,
+            "idade": idade,
+            "telefone": telefone,
+            "historico": [],
+            "agendamentos": []
+            })
+        print("Paciente cadastrado com sucesso!")
+    except ValueError:
+        print("Entrada inválida! Tente novamente.")
+
+# Função para listar pacientes
+def listar_pacientes():
+    if not pacientes:
+        print("Nenhum paciente cadastrado.")
+        return
+    print("Lista de Pacientes")
+    for i, p in enumerate(pacientes, 1):
+        print(f"{i}. Nome: {p['nome']}, Idade: {p['idade']}, Telefone: {p['telefone']}, Agendamentos: {p['agendamentos']}")
+
+
+# Função para buscar paciente
+def buscar_paciente():
+    nome = input("Digite o nome do paciente: ")
+    encontrados = [p for p in pacientes if p['nome'].lower() == nome.lower()]
+    if encontrados:
+        for p in encontrados:
+            print(f"Nome: {p['nome']}, Idade: {p['idade']}, Telefone: {p['telefone']}, Histórico: {p['historico']}")
+    else:
+        print("Paciente não encontrado.")
+
+# Função para estatísticas
+def ver_estatisticas():
+    if not pacientes:
+        print("Nenhum paciente cadastrado.")
+        return
+    total = len(pacientes)
+    media_idade = sum(p['idade'] for p in pacientes) / total
+    mais_novo = min(pacientes, key=lambda x: x['idade'])
+    mais_velho = max(pacientes, key=lambda x: x['idade'])
+    print(f"Total de pacientes: {total}")
+    print(f"Idade média: {media_idade:.2f}")
+    print(f"Paciente mais novo: {mais_novo['nome']} ({mais_novo['idade']} anos)")
+    print(f"Paciente mais velho: {mais_velho['nome']} ({mais_velho['idade']} anos)")
+
+# Função para agendar consulta
+def agendar_consulta():
+    if not pacientes:
+        print("Nenhum paciente cadastrado.")
+        return
+    listar_pacientes()
+    try:
+        index = int(input("Escolha o número do paciente para agendar consulta: ")) - 1
+        if index < 0 or index >= len(pacientes):
+            print("Paciente inválido!")
+            return
+        data = input("Data da consulta (dd/mm/aaaa): ")
+        hora = input("Hora da consulta (HH:MM): ")
+        pacientes[index]["agendamentos"].append(f"{data} {hora}")
+        print("Consulta agendada com sucesso!")
+    except ValueError:
+        print("Entrada inválida.")
+
+
+# Função para adicionar paciente na fila de atendimento
+def adicionar_fila():
+    if not pacientes:
+        print("Nenhum paciente cadastrado.")
+        return
+    listar_pacientes()
+    try:
+        index = int(input("Escolha o número do paciente para colocar na fila: ")) - 1
+        if index < 0 or index >= len(pacientes):
+            print("Paciente inválido!")
+            return
+        fila_atendimento.append(pacientes[index])
+        print(f"{pacientes[index]['nome']} adicionado(a) à fila de atendimento.")
+    except ValueError:
+        print("Entrada inválida.")
+
+# Função para atender paciente da fila
+def atender_fila():
+    if not fila_atendimento:
+        print("A fila está vazia.")
+        return
+    paciente = fila_atendimento.pop(0)
+    print(f"Atendendo {paciente['nome']}...")
+    registro = input("Registro do atendimento (descrição): ")
+    paciente["historico"].append(f"{datetime.now().strftime('%d/%m/%Y %H:%M')} - {registro}")
+    print(f"Atendimento de {paciente['nome']} registrado com sucesso!")
+
+# Função para mostrar fila atual
+def mostrar_fila():
+    if not fila_atendimento:
+        print("Fila vazia.")
+        return
+    print("Fila de Atendimento")
+    for i, p in enumerate(fila_atendimento, 1):
+        print(f"{i}. {p['nome']}")
+
+# Função para controle de acesso
+def controle_atendimento():
+    print("Informe as condições do paciente (V para verdadeiro, F para falso):")
+    a = input("Tem agendamento? (A) V/F: ").upper() == 'V'
+    b = input("Documentação correta? (B) V/F: ").upper() == 'V'
+    c = input("Médico disponível? (C) V/F: ").upper() == 'V'
+    d = input("Pagamentos em dia? (D) V/F: ").upper() == 'V'
+
+    consulta_normal = (a and b and c) or (b and c and d)
+    emergencia = c and (b or d)
+
+    print("Resultado do Atendimento")
+    print(f"Consulta Normal: {'Atendido' if consulta_normal else 'Não atendido'}")
+    print(f"Emergência: {'Atendido' if emergencia else 'Não atendido'}")
+
+# Menu principal
+while True:
+    print("SISTEMA CLÍNICA VIDA+")
+    print("1. Cadastrar paciente")
+    print("2. Listar pacientes")
+    print("3. Buscar paciente")
+    print("4. Ver estatísticas")
+    print("5. Agendar consulta")
+    print("6. Adicionar paciente à fila")
+    print("7. Atender paciente da fila")
+    print("8. Mostrar fila de atendimento")
+    print("9. Controle de acesso (Consulta/Emergência)")
+    print("10. Sair")
+
+    opcao = input("Escolha uma opção: ")
+
+    if opcao == "1":
+        cadastrar_paciente()
+    elif opcao == "2":
+        listar_pacientes()
+    elif opcao == "3":
+        buscar_paciente()
+    elif opcao == "4":
+        ver_estatisticas()
+    elif opcao == "5":
+        agendar_consulta()
+    elif opcao == "6":
+        adicionar_fila()
+    elif opcao == "7":
+        atender_fila()
+    elif opcao == "8":
+        mostrar_fila()
+    elif opcao == "9":
+        controle_atendimento()
+    elif opcao == "10":
+        print("Saindo do sistema...")
+        break
+    else:
+        print("Opção inválida! Tente novamente.")
